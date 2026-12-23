@@ -1,130 +1,100 @@
-# 🎵 Full Stack Music Player (MERN Stack)
+# Rythmpaata
 
-## 📌 Project Overview
-This project is a **Full Stack Music Player web application** developed as part of my **MERN Stack Internship at WSA Webstack Academy**.  
-The application allows users to **register, log in, browse music, and stream songs** using the **Jamendo public music API**.
+A music player for learning songs by ear. Play a song, and where it gets hard, press "Practice a part": that part
+repeats, as slowly as you need, until you have it. *Paata* is Telugu for song.
 
-It demonstrates **end-to-end full stack development** using the MERN architecture.
+![Practising eleven seconds of a song: the part is yellow in the timeline and in the muggu](docs/practice.jpg)
 
----
+Every song draws its own muggu, the chalk drawings made in front of Telugu homes. The line grows while the song plays
+and closes when it ends. The timeline is a muggu of one row.
 
-## 🎯 Internship Goals
-- Understand full stack web development workflow
-- Learn MERN Stack architecture and data flow
-- Build REST APIs and connect frontend with backend
-- Implement authentication and authorization using JWT
-- Develop and test a complete working application
+<img src="docs/phone.jpg" alt="The same part on a phone" width="260" align="right">
 
----
-## 🛠 Technology Stack
+## What it does
 
-### Frontend
-- React.js  
-- HTML  
-- CSS  
-### Backend
-- Node.js  
-- Express.js  
-### Database
-- MongoDB  
-### Other Tools
-- JWT (JSON Web Token) for authentication  
-- Jamendo Music API for music streaming  
+- **Practice a part**: repeats the last 10 seconds. Drag the two handles to the exact start and end, choose 0.5x or
+  0.75x (the pitch stays the same), name the part, and it waits for you on the Practice page.
+- **Listen**: 26 free songs come with the site, seven of them Carnatic. With a free Jamendo key there are thousands
+  more, by mood or by search.
+- **Player**: shuffle, repeat, speed, volume, the space bar, and the buttons on your headphones or lock screen.
+- **No account needed**: the first song you like or part you save makes a guest account. Sign up later and
+  everything comes with you.
 
----
-## 🏗 Architecture & Design
-- Follows **MERN Stack architecture**
-- React handles the user interface
-- Express & Node handle backend logic
-- MongoDB stores user data
-- REST APIs connect frontend and backend
-- Backend follows **MVC structure** (routes, controllers, models, middleware)
+## Built with
 
----
+React 19, Redux Toolkit (RTK Query), React Router and Vite for the website. Node.js, Express and MongoDB (Mongoose) for
+the API. No component library and no icon pack: the drawings, icons and controls are in this repository.
 
-## ⚙️ Features
-- User Signup & Login (JWT Authentication)
-- Protected routes using authentication middleware
-- Music data fetched from Jamendo API
-- Music player with:
-  - Play
-  - Pause
-  - Next
-  - Previous
-- Responsive UI
-- Clean separation of frontend and backend
+```
+browser ── website (React) ── /api ── Express ── MongoDB   accounts, favourites, saved parts
+   │                                     └────── Jamendo   more songs (optional)
+   └── the songs come straight from Wikimedia Commons and Jamendo
+```
 
----
+## Problems worth reading about
 
-## 📁 Folder Structure
+- **A loop that turns in time.** The browser reports the time of a song only about four times a second, so a repeated
+  part would run on for up to a quarter of a second. While a song plays, the player looks on every frame instead.
+  [`audio.js`](Frontend/src/player/audio.js)
+- **Time stays out of Redux.** The time changes 60 times a second. In the store it would redraw the page every time, so
+  the timeline and the muggu listen to the audio and change only themselves. Everything that changes on a click (song,
+  order, speed, part) is in the store. [`playerSlice.js`](Frontend/src/player/playerSlice.js)
+- **One closed line around every dot.** Between two dots the line can cross, stay or pass by. These choices come from the
+  song's id, and the program follows the line to see if it really is one line. The first version found one for only 4
+  songs in 10. Other dot patterns, and one symmetry at a time instead of all, made it work for every song, and 60 times
+  faster. [`muggu.js`](Frontend/src/muggu/muggu.js)
+- **Shuffle like a deck of cards.** Picking a random next song repeats some songs and forgets others. Here the list is
+  mixed once, so every song plays before any song comes again.
+- **There is always music.** If Jamendo is slow, down or not set up, the built-in songs still play. Answers are
+  remembered for a short time, so the site stays fast. [`songs.js`](Backend/services/songs.js)
 
-### Backend
-- `config` – Database connection
-- `controllers` – Business logic
-- `models` – MongoDB schemas
-- `routes` – API endpoints
-- `middleware` – Authentication middleware
+## Run it on your computer
 
-### Frontend
-- `auth` – Authentication pages
-- `player` – Music player components
-- `layout` – UI structure
-- `common` – Reusable components
+You need Node.js 22 or newer and MongoDB.
 
----
+```
+npm run setup
+cp Backend/.env.example Backend/.env
+```
 
-## 🎥 Project Demo
-A video demonstration showcasing:
-- User registration and login
-- Music loading from Jamendo API
-- Music playback functionality
+Put any long random text after `JWT_SECRET=` in `Backend/.env`. Then use two terminals:
 
-📺 **Watch Project Demo:** [Click here to watch](https://youtu.be/oegbTDAWAfY)
+```
+npm run api
+npm run web
+```
 
+Open http://localhost:5174.
 
----
+## Tests
 
-## 📚 Learning Outcomes
-- Gained hands-on experience with MERN Stack
-- Learned REST API development and integration
-- Understood JWT authentication flow
-- Improved frontend–backend interaction skills
+```
+npm test
+```
 
----
+The API tests run against a throw-away MongoDB database and a pretend Jamendo. The website tests cover the drawings, the
+order of the songs and the times. GitHub runs them on every push.
 
-## 🏁 Conclusion
-This internship project strengthened my fundamentals in full stack web development and provided real-world experience in building, deploying, and explaining a complete MERN Stack application.
+## Where things are
 
----
-## ▶️ How to Use the Application
+| Folder | What is in it |
+|---|---|
+| `Frontend/src/player` | the audio engine, the player and the practice feature |
+| `Frontend/src/muggu` | the drawing method and the timeline |
+| `Frontend/src/pages` | one file per page |
+| `Frontend/src/api.js` | every call the website makes to the API |
+| `Backend/controllers` | what each API address does |
+| `Backend/services` | Jamendo and the emails |
+| `Backend/data/songs.js` | the built-in songs with their artists and licences |
+| `api/index.js`, `vercel.json` | how it runs on Vercel, see [DEPLOY.md](DEPLOY.md) |
 
-### Register / Login
-- Create a new user account or log in with existing credentials
-- Authentication is handled using JWT
+## Credits and background
 
-### Access Music Player
-- After successful login, users are redirected to the main music player
-- Unauthorized users cannot access protected pages
+The player links to the page and licence of every song. The built-in songs are by Kevin MacLeod, Ramakrishnan Murthy, the
+Musopen Symphony Orchestra and other artists who share their work on [Wikimedia Commons](https://commons.wikimedia.org).
 
-### Browse Music
-- Music tracks are fetched dynamically from the Jamendo Public Music API
-- Songs are displayed with basic metadata
+The first version was my course project at WSA (Webstack Academy), and there is a
+[video of it](https://youtu.be/oegbTDAWAfY). This version has its own API, design, drawings and practice feature. The
+course version is kept under the tag `course-version`.
 
-### Play Music
-- Select a track to start streaming
-- Use player controls:
-  - Play
-  - Pause
-  - Next
-  - Previous
-
-### Session Handling
-- User session is maintained using JWT
-- On logout, access to protected routes is removed
-
-
-## 👤 Author
-**K Tharachand Chowdary**  
-📧 Email: 228003158@sastra.ac.in  tharachandchowdary@gmail.com  
-🎓 Sastra Deemed University  
-🏢 WSA Webstack Academy (MERN Stack Internship)
+Made by K Tharachand Chowdary.

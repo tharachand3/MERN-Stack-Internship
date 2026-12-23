@@ -1,0 +1,69 @@
+/* Colours from the front of an old Telugu house: a pale blue lime-washed wall, a
+   red-oxide floor with white chalk on it, and a turmeric-yellow threshold with
+   red kumkum dots between the two. */
+:root {
+  --wall: #cfe4e6;
+  --wall-light: #e8f3f3;
+  --ink: #2b1612;
+  --ink-soft: #5b443e;
+  --floor: #7b2a20;
+  --floor-deep: #5f1e17;
+  --chalk: #fffdf8;
+  --chalk-soft: #eecfc5;
+  --turmeric: #f3b61f;
+  --kumkum: #b5121b;
+  --painted: "Akaya Telivigala", "Segoe Print", cursive;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, p, ol, fieldset, legend { margin: 0; padding: 0; }
+ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+img { display: block; object-fit: cover; }
+[hidden] { display: none !important; }
+
+html { color-scheme: light; }
+body { background: var(--wall); color: var(--ink); font: 400 1.0625rem/1.5 "Hind Guntur", "Segoe UI", system-ui, sans-serif; }
+h1, h2, .wordmark { font-family: var(--painted); font-weight: 400; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 1.55rem + 1.7vw, 2.85rem); }
+h2 { font-size: 1.75rem; }
+
+a { color: var(--floor); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--floor); outline-offset: 3px; border-radius: 6px; }
+main:focus { outline: none; }
+.floor :focus-visible, .strip :focus-visible { outline-color: var(--turmeric); }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; top: -80px; left: 16px; padding: 10px 16px; background: var(--turmeric); color: var(--ink); }
+.skip:focus { top: 16px; }
+
+.icon path { stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon { display: block; }
+.icon-pause path { stroke-width: 3.6; }
+
+/* ---- buttons ---- */
+.button {
+  display: inline-block; padding: 10px 20px; border: 2px solid transparent; border-radius: 9px;
+  background: var(--floor); color: var(--chalk); font-weight: 600; line-height: 1.35;
+}
+.button:hover { background: var(--floor-deep); }
+.button.line { background: none; border-color: currentColor; color: inherit; }
+.button.line:hover { background: rgb(43 22 18 / 0.09); }
+.button.chalk { background: var(--chalk); color: var(--floor); }
+.button.chalk:hover { background: var(--turmeric); color: var(--ink); }
+.button:disabled { opacity: 0.6; }
+.link { padding: 0; border: 0; background: none; color: var(--floor); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+.round { display: grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: none; }
+.round:hover { background: rgb(43 22 18 / 0.09); }
+
+/* Above the strip with the song on a phone. Clicks go through to what is below. */
+.toasts { bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+.toast { pointer-events: none !important; max-width: 440px; background: var(--chalk) !important; color: var(--ink) !important; font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
