@@ -3,6 +3,8 @@
 A music player for learning songs by ear. Play a song, and where it gets hard, press "Practice a part": that part
 repeats, as slowly as you need, until you have it. *Paata* is Telugu for song.
 
+**Listen now:** https://rythmpaata.vercel.app
+
 ![Practising eleven seconds of a song: the part is yellow in the timeline and in the muggu](docs/practice.jpg)
 
 Every song draws its own muggu, the chalk drawings made in front of Telugu homes. The line grows while the song plays
@@ -50,7 +52,7 @@ browser ── website (React) ── /api ── Express ── MongoDB   accou
 
 ## Run it on your computer
 
-You need Node.js 22 or newer and MongoDB.
+You need Node.js 24 and MongoDB.
 
 ```
 npm run setup

@@ -1,0 +1,6 @@
+# The website used to be on Netlify. Old links go to the new address.
+[[redirects]]
+  from = "/*"
+  to = "https://rythmpaata.vercel.app/:splat"
+  status = 301
+  force = true
