@@ -6,7 +6,7 @@
   "description": "A music player for learning songs by ear: repeat one part, slower, until you have it.",
   "author": "K Tharachand Chowdary",
   "license": "ISC",
-  "engines": { "node": ">=22" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "setup": "npm ci --prefix Backend && npm ci --prefix Frontend",
     "api": "npm run dev --prefix Backend",
