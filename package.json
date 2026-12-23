@@ -1,0 +1,18 @@
+{
+  "name": "rythmpaata",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A music player for learning songs by ear: repeat one part, slower, until you have it.",
+  "author": "K Tharachand Chowdary",
+  "license": "ISC",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "npm ci --prefix Backend && npm ci --prefix Frontend",
+    "api": "npm run dev --prefix Backend",
+    "web": "npm run dev --prefix Frontend",
+    "test": "npm test --prefix Backend && npm test --prefix Frontend",
+    "lint": "npm run lint --prefix Frontend",
+    "build": "npm run build --prefix Frontend"
+  }
+}
