@@ -43,7 +43,7 @@ app.patch("/api/account", limitTo(30, 15), signedIn, account.changeAccount);
 app.post("/api/account/guest", limitTo(20, 60), maybeSignedIn, account.startAsGuest);
 app.post("/api/account/session", limitTo(15, 15), maybeSignedIn, account.logIn);
 app.post("/api/account/forgot", limitTo(5, 60), account.forgotPassword);
-app.post("/api/account/reset", limitTo(10, 60), account.resetPassword);
+app.post("/api/account/reset", limitTo(10, 60), maybeSignedIn, account.resetPassword);
 
 app.get("/api/favourites", signedIn, saved.getFavourites);
 app.put("/api/favourites/:songId", signedIn, saved.addFavourite);

@@ -308,3 +308,23 @@ was told that it opens something.
 Opening by itself would cover the list that people are still looking at.
 
 **Say it in one line.** "If I have to explain a button in text, the button is missing something."
+
+### 16. A guest who came back through "I forgot my password" lost the saved songs
+
+**What was wrong.** Signing in with a password brings a guest's songs and parts into the account. Signing in through a
+reset link did not. The guest's things stayed behind and were deleted after a few days.
+
+**Why it happened.** The code that moves the things stood in the middle of the sign-in function. The reset link signs a
+person in too, but by another way that did not know about it.
+
+**Options.**
+1. Move that code into one function, and call it from every place that signs somebody in.
+2. Copy it into the reset function. The next change would then have to be made twice.
+
+**Chosen: 1.** While moving it, one more case came up: with more than 500 favourites together, signing in was refused
+until the guest removed some. Now the songs beyond 500 stay out and the sign-in works.
+
+**Test.** A guest with a song and a part uses a reset link: both arrive. A reset link that is 15 minutes old is refused,
+which had no test before.
+
+**Say it in one line.** "The rule belonged to 'signing in', not to one form, so it needed one place of its own."
