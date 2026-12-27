@@ -116,7 +116,8 @@ learn that it can be kept.
 3. Fix "Save part" to the bottom edge. It would cover other controls on the smallest phones.
 
 **Chosen: 1.** While you practise, the buttons matter more than the picture. On a tall screen nothing changes, because the
-drawing still fills all free space.
+drawing still fills all free space. On short screens the drawing also gives up a little before practising, so that the
+hint next to "Practice a part" is not cut.
 
 **Test.** Measured in a browser at ten sizes from 320 x 568 to 1366 x 633. Before, eight of nine needed scrolling. Now
 none of them does.
@@ -407,3 +408,22 @@ the cookie. But the rule is about sending cookies, not about receiving a new one
 **Test.** From another website: changes are refused, reading works. From our own pages everything works.
 
 **Say it in one line.** "SameSite decides when a cookie is sent. It does not stop a new one from being set."
+
+### Left as it is, and why
+
+- **"Next" after opening a saved part plays the same song again.** The player then holds a list with one song. It could go
+  through all saved parts instead. Both make sense, so this is a decision about the product and not a repair.
+- **The package that sends emails (nodemailer) is several big versions behind.** An upgrade can change how emails are sent,
+  and it needs a test with a real mailbox. It is used only when password emails are set up.
+- **Signing up always leads to Favourites,** also for somebody who saved only practice parts. The parts are there, under
+  Practice, but the first look is an empty page.
+- **Two hearts can be answered in the wrong order.** Both are saved, but a heart can look empty until the page is opened
+  again. This needs a very slow and uneven connection, and it was not seen in the tests.
+
+### Looked at, and not a problem
+
+- **The loop is on time.** In a real browser a part turned back 0 to 16 ms after its end at 1x, and at most 36 ms at 0.5x.
+  The pitch stays the same at every speed, because the browser does that by itself.
+- **Drawing many muggus is fast:** 46 new ones take about 15 ms.
+- **Redrawing the song list on each player change** is not needed, but nobody could measure a delay. Nothing was changed.
+- **Nobody can see or delete the songs of somebody else,** and there is no password or key in the history of the project.
