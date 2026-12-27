@@ -218,3 +218,21 @@ It also says how many songs were found.
 **Test.** 51 presses of Tab at three window sizes: 11 hidden stops before on a phone, 0 now.
 
 **Say it in one line.** "The browser can do this itself. It only needed to know about my strip."
+
+### 11. When the server was not reachable, saved songs looked deleted
+
+**What was wrong.** If the call "who am I" failed, Favourites and Practice said "Press the heart next to a song and it
+appears here". For somebody with 40 saved songs that reads as "all gone". The menu also said "Sign in".
+
+**Why it happened.** The pages knew three answers: waiting, a person, nobody. An error was treated as "nobody".
+
+**Options.**
+1. Treat "I could not find out" as its own case, with a message and "Try again".
+2. Ask again by itself until it works. The visitor then looks at "Loading" and does not know why.
+
+**Chosen: 1.** The account page already did it this way, with the same component. The menu shows nothing after an error,
+because then nobody knows if you are signed in.
+
+**Test.** In a browser with the call failing and then working again: the message, "Try again", and the songs are back.
+
+**Say it in one line.** "'No data' and 'the request failed' are two different states, and mixing them scares people."

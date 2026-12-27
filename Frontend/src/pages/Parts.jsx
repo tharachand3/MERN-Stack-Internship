@@ -52,10 +52,10 @@ const Part = ({ saved }) => {
 };
 
 export default function Parts() {
-  const { data: user, isLoading: asking } = useGetAccountQuery();
+  const { data: user, isLoading: asking, error: accountError, refetch: askAgain } = useGetAccountQuery();
   const { data: parts, error, isLoading, refetch } = useGetPartsQuery(undefined, { skip: !user });
   const canSave = useCanSave();
-  const empty = !asking && !error && (!user || parts?.length === 0);
+  const empty = !asking && !accountError && !error && (!user || parts?.length === 0);
 
   return (
     <>
@@ -69,6 +69,7 @@ export default function Parts() {
           <li>Give it a name and save it. It waits for you here.</li>
         </ol>
       )}
+      {canSave && accountError && <Status error={accountError} retry={askAgain} />}
       {error && <Status error={error} retry={refetch} />}
       {(asking || isLoading) && <Status />}
       {user && parts?.length > 0 && (

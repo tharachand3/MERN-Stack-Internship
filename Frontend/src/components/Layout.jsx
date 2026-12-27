@@ -8,8 +8,8 @@ import { prepareList, togglePlay } from "../player/audio.js";
 import Floor, { FloorStrip } from "../player/Floor.jsx";
 
 const AccountLink = () => {
-  const { data: user, isLoading } = useGetAccountQuery();
-  if (!useCanSave() || isLoading) return null;
+  const { data: user, isLoading, error } = useGetAccountQuery();
+  if (!useCanSave() || isLoading || error) return null; // after an error we do not know if you are signed in
   if (!user) return <Link to="/sign-in" className="account-link">Sign in</Link>;
   if (user.isGuest) return <Link to="/sign-up" className="account-link">Sign up</Link>;
   return (
