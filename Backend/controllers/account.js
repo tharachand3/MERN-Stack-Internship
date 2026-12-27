@@ -77,10 +77,11 @@ export const logOut = (req, res) => {
   res.json({ user: null });
 };
 
+// Compares on a second copy of the user. Putting the saved hash on the copy that
+// is about to be saved would look like a new password, and it would be hashed again.
 const confirmPassword = async (user, password) => {
-  const { password: saved } = await User.findById(user._id).select("+password");
-  user.password = saved; // so that hasPassword can compare
-  if (!(await user.hasPassword(password))) throw new HttpError(403, "The current password is not correct");
+  const saved = await User.findById(user._id).select("+password");
+  if (!(await saved.hasPassword(password))) throw new HttpError(403, "The current password is not correct");
 };
 
 // PATCH /api/account - name, photo, email or password. The last two need the current password.

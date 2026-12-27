@@ -111,6 +111,17 @@ test("a new email or password needs the current password, and signs out other br
   await logIn(anyone(), email, "another-secret").expect(200);
 });
 
+test("after changing only the email, the same password still signs you in", async () => {
+  const { person, email } = await signedUp("Farida");
+  const { password: before } = await User.findOne({ email }).select("+password");
+  await person.patch("/api/account").send({ email: "farida.new@example.com", currentPassword: PASSWORD }).expect(200);
+
+  const saved = await User.findOne({ email: "farida.new@example.com" }).select("+password");
+  assert.equal(saved.password, before, "the saved password was not touched");
+  await logIn(anyone(), "farida.new@example.com").expect(200);
+  await logIn(anyone(), email).expect(401);
+});
+
 test("guests cannot change the account", async () => {
   const guest = browser();
   await guest.post("/api/account/guest").expect(201);
