@@ -142,7 +142,8 @@
     background: radial-gradient(circle, var(--kumkum) 0 2.6px, transparent 3.1px) 0 0 / 38px 9px repeat-x, linear-gradient(var(--turmeric) 9px, var(--floor) 0);
   }
   .strip-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px; padding: 0; border: 0; background: none; text-align: left; line-height: 1.3; }
-  .strip-open > span:not(.hidden) { min-width: 0; }
+  .strip-open > span:not(.hidden) { flex: 1; min-width: 0; }
+  .strip-open .icon { flex: none; }
   .strip-open b, .strip-open span span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .strip-open b { font-weight: 600; }
   .strip-open span span { color: var(--chalk-soft); font-size: 0.97rem; }

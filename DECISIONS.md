@@ -295,3 +295,16 @@ shows the speed until the player is opened, so the song only sounded wrong.
 **Test.** Three ways to leave a part, two parts after each other, and a chosen 1.25x that comes back each time.
 
 **Say it in one line.** "The slow speed belonged to the part, but I had stored it in the player."
+
+### 15. On a phone nothing showed that the red strip opens the player
+
+**What was wrong.** The first page says: press "Practice a part". On a phone that button is inside the player, and the
+player opens from the strip at the bottom. The strip showed a drawing, a name and a play button. Only a screen reader
+was told that it opens something.
+
+**Options.** An arrow on the strip, a line of text that explains it, or opening the player by itself with every song.
+
+**Chosen.** The arrow. The open player already closes with an arrow pointing down, so the same arrow pointing up fits.
+Opening by itself would cover the list that people are still looking at.
+
+**Say it in one line.** "If I have to explain a button in text, the button is missing something."

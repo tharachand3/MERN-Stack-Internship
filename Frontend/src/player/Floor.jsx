@@ -90,6 +90,7 @@ export function FloorStrip({ onOpen, hidden }) {
           <span>{song.artist}</span>
         </span>
         <span className="hidden">Open the player</span>
+        <Icon name="up" />
       </button>
       <PlayButton size={26} />
     </div>
