@@ -1,5 +1,6 @@
 import { HttpError, route } from "../middleware/errors.js";
 import { Part } from "../models/part.js";
+import { MOST_FAVOURITES, User } from "../models/user.js";
 import { findSong } from "../services/songs.js";
 
 const MOST_PARTS = 300;
@@ -15,22 +16,32 @@ const sendFavourites = (res, user) => res.json({ songs: user.favourites.toObject
 // GET /api/favourites
 export const getFavourites = (req, res) => sendFavourites(res, req.user);
 
+// Both changes below are one step inside MongoDB. Loading the list, changing it here
+// and saving it back would lose one of two hearts that are pressed close together.
+const changeFavourites = (user, change, onlyIf = {}) =>
+  User.findOneAndUpdate({ _id: user._id, ...onlyIf }, change, { returnDocument: "after" });
+
 // PUT /api/favourites/:songId - sending it twice changes nothing.
 export const addFavourite = route(async (req, res) => {
-  const { user } = req;
-  if (!user.favourites.some((song) => song.id === req.params.songId)) {
-    user.favourites.unshift(await songOrError(req.params.songId));
-    await user.save();
-  }
+  const { songId } = req.params;
+  const has = (user) => user.favourites.some((song) => song.id === songId);
+  if (has(req.user)) return sendFavourites(res, req.user);
+
+  const song = await songOrError(songId);
+  const changed = await changeFavourites(
+    req.user,
+    { $push: { favourites: { $each: [song], $position: 0 } } },
+    { "favourites.id": { $ne: songId }, [`favourites.${MOST_FAVOURITES - 1}`]: { $exists: false } },
+  );
+  // Nothing changed: either the same heart got there first, or the list is full.
+  const user = changed ?? (await User.findById(req.user._id));
+  if (!user || !has(user)) throw new HttpError(409, `You can keep at most ${MOST_FAVOURITES} favourites. Remove one first.`);
   sendFavourites(res, user);
 });
 
 // DELETE /api/favourites/:songId
 export const removeFavourite = route(async (req, res) => {
-  const { user } = req;
-  user.favourites = user.favourites.filter((song) => song.id !== req.params.songId);
-  await user.save();
-  sendFavourites(res, user);
+  sendFavourites(res, await changeFavourites(req.user, { $pull: { favourites: { id: req.params.songId } } }));
 });
 
 // GET /api/parts

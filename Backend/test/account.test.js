@@ -65,6 +65,7 @@ test("a guest who signs up keeps everything, for good", async () => {
   assert.equal(body.user.isGuest, true);
   const days = ((await User.findById(body.user.id)).expiresAt - Date.now()) / 86_400_000;
   assert.ok(days > 6.9 && days <= 7);
+  assert.ok(Date.parse(body.user.expiresAt) > Date.now(), "the website can say until when");
   await person.put("/api/favourites/ninnukori").expect(200);
   await person.post("/api/parts").send({ songId: "ninnukori", name: "Pallavi", start: 0, end: 20 }).expect(201);
   assert.ok((await Part.findOne({ user: body.user.id })).expiresAt, "a guest's parts delete themselves too");
@@ -111,6 +112,17 @@ test("a new email or password needs the current password, and signs out other br
   await logIn(anyone(), email, "another-secret").expect(200);
 });
 
+test("after changing only the email, the same password still signs you in", async () => {
+  const { person, email } = await signedUp("Farida");
+  const { password: before } = await User.findOne({ email }).select("+password");
+  await person.patch("/api/account").send({ email: "farida.new@example.com", currentPassword: PASSWORD }).expect(200);
+
+  const saved = await User.findOne({ email: "farida.new@example.com" }).select("+password");
+  assert.equal(saved.password, before, "the saved password was not touched");
+  await logIn(anyone(), "farida.new@example.com").expect(200);
+  await logIn(anyone(), email).expect(401);
+});
+
 test("guests cannot change the account", async () => {
   const guest = browser();
   await guest.post("/api/account/guest").expect(201);
@@ -132,6 +144,48 @@ test("a reset link works once, and nobody learns which emails exist", async () =
   await reset({ token, password: "brand-new-secret" }).expect(200);
   await reset({ token, password: "second-try-secret" }).expect(400);
   await logIn(anyone(), email, "brand-new-secret").expect(200);
+});
+
+test("a reset link stops after 15 minutes", async () => {
+  const { email } = await signedUp("Gita");
+  await anyone().post("/api/account/forgot").send({ email }).expect(200);
+  const { resetExpiresAt } = await User.findOne({ email }).select("+resetExpiresAt");
+  assert.ok(Math.abs(resetExpiresAt - Date.now() - 15 * 60_000) < 5000);
+
+  const token = outbox.at(-1).text.match(/reset-password\/(\w+)/)[1];
+  await User.updateOne({ email }, { resetExpiresAt: new Date(Date.now() - 1000) });
+  await anyone().post("/api/account/reset").send({ token, password: "too-late-secret" }).expect(400);
+  await logIn(anyone(), email).expect(200);
+});
+
+test("a guest who comes back with a reset link takes the saved things along", async () => {
+  const { email } = await signedUp("Hema");
+  const guest = browser();
+  const { body } = await guest.post("/api/account/guest").expect(201);
+  await guest.put("/api/favourites/desh").expect(200);
+  await guest.post("/api/parts").send({ songId: "desh", name: "Start", start: 0, end: 9 }).expect(201);
+
+  await guest.post("/api/account/forgot").send({ email }).expect(200);
+  const token = outbox.at(-1).text.match(/reset-password\/(\w+)/)[1];
+  await guest.post("/api/account/reset").send({ token, password: "brand-new-secret" }).expect(200);
+
+  assert.equal((await guest.get("/api/favourites").expect(200)).body.songs.length, 1);
+  assert.equal((await guest.get("/api/parts").expect(200)).body.parts.length, 1);
+  assert.equal((await Part.findOne({ name: "Start", "song.id": "desh" }).sort({ _id: -1 })).expiresAt, undefined);
+  assert.equal(await User.findById(body.user.id), null, "the guest account is gone");
+  await logIn(anyone(), email, "brand-new-secret").expect(200);
+});
+
+test("two full lists of favourites do not keep anybody from signing in", async () => {
+  const { email } = await signedUp("Indu");
+  const list = (word, count) =>
+    Array.from({ length: count }, (_, index) => ({ id: `${word}-${index}`, name: "x", artist: "x", seconds: 60, audio: "x" }));
+  await User.updateOne({ email }, { favourites: list("old", 499) });
+  const guest = browser();
+  const { body } = await guest.post("/api/account/guest").expect(201);
+  await User.updateOne({ _id: body.user.id }, { favourites: list("new", 3) });
+  await logIn(guest, email).expect(200);
+  assert.equal((await guest.get("/api/favourites").expect(200)).body.songs.length, 500);
 });
 
 test("broken requests get a short answer, not our error text", async () => {

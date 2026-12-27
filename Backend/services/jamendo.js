@@ -1,5 +1,6 @@
 // Asks Jamendo (jamendo.com), a library of songs whose artists allow free listening.
 const HOUR = 60 * 60 * 1000;
+const PATIENCE = 3000; // milliseconds. Our own songs wait for this answer too.
 const remembered = new Map(); // question -> { songs, until }
 
 const licenceName = (url) => {
@@ -30,7 +31,7 @@ const ask = async (question) => {
 
   const address = process.env.JAMENDO_URL || "https://api.jamendo.com/v3.0/tracks/";
   const response = await fetch(`${address}?client_id=${encodeURIComponent(process.env.JAMENDO_CLIENT_ID)}&${query}`, {
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(PATIENCE),
   });
   const { headers, results } = await response.json();
   // Jamendo answers "200 OK" for errors too. The real result is in its own header.

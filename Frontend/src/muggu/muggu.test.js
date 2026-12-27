@@ -4,13 +4,20 @@ import { braid, mugguFor } from "./muggu.js";
 
 const ids = Array.from({ length: 120 }, (_, index) => `song-${index}`);
 
-test("every muggu is one line that closes", () => {
+// "Z" would close any drawing with a straight line, so look at the curves themselves:
+// four quarter turns for each dot, and the last one ends where the first one began.
+const isOneWovenLine = ({ lines, path, dots }, message) => {
+  assert.equal(lines, 1, message);
+  assert.equal(path.match(/C/g).length, 4 * dots.length, message);
+  const numbers = path.match(/-?[\d.]+/g);
+  assert.deepEqual(numbers.slice(-2), numbers.slice(0, 2), message);
+};
+
+test("every muggu is one line around every dot, and it closes", () => {
   for (const id of ids) {
-    const { lines, path, dots } = mugguFor(id);
-    assert.equal(lines, 1, id);
-    assert.match(path, /^M/);
-    assert.match(path, /Z$/i, "the line comes back to where it started");
-    assert.ok(dots.length >= 5);
+    const muggu = mugguFor(id);
+    assert.ok(muggu.dots.length >= 5);
+    isOneWovenLine(muggu, id);
   }
 });
 
@@ -27,6 +34,10 @@ test("every dot lies inside the picture", () => {
   }
 });
 
-test("the timeline has as many dots as asked for", () => {
-  for (const count of [8, 17, 40]) assert.equal(braid(count, { unit: 9, margin: 2 }).dots.length, count);
+test("the timeline has as many dots as asked for, with one line woven around them", () => {
+  for (const count of [8, 17, 40]) {
+    const row = braid(count, { unit: 9, margin: 2 });
+    assert.equal(row.dots.length, count);
+    isOneWovenLine(row, `${count} dots`);
+  }
 });

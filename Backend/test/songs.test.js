@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { after, before, beforeEach, test } from "node:test";
 import { anyone, browser, start, stop } from "./helpers.js";
 import { builtInSongs } from "../data/songs.js";
+import { MOST_FAVOURITES, User } from "../models/user.js";
 import { MOODS } from "../services/songs.js";
 
 // A pretend Jamendo. Each test decides what it answers and counts the questions.
@@ -80,6 +81,16 @@ test("when Jamendo is down or the key is refused, our songs still play", async (
   assert.ok((await songs({ mood: "happy" })).length >= 2);
   process.env.JAMENDO_URL = "http://127.0.0.1:1/";
   assert.ok((await songs({ mood: "rock" })).length >= 2);
+
+  const kept = async (query) => (await anyone().get("/api/songs").query(query).expect(200)).headers["cache-control"];
+  assert.match(await kept({ mood: "rock" }), /s-maxage=60\b/, "a short list is not kept for an hour");
+  assert.match(await kept({ mood: "carnatic" }), /s-maxage=3600/, "this mood never needs Jamendo");
+  const failed = await anyone().get("/api/songs").query({ search: "zzzz" }).expect(503);
+  assert.match(failed.body.message, /try again/);
+
+  const person = browser();
+  await person.post("/api/account/guest").expect(201);
+  assert.match((await person.put("/api/favourites/jamendo-5").expect(503)).body.message, /Jamendo does not answer/);
   process.env.JAMENDO_URL = `http://127.0.0.1:${fakeJamendo.address().port}/`;
 });
 
@@ -96,6 +107,31 @@ test("a favourite is saved once, and its details come from the server", async ()
   await person.put("/api/favourites/no-such-song").expect(404);
   const left = await person.delete("/api/favourites/desh").expect(200);
   assert.deepEqual(left.body.songs.map((song) => song.name), ["Evening Rain"]);
+});
+
+test("hearts pressed at the same moment are all kept", async () => {
+  const person = browser();
+  const { body } = await person.post("/api/account/guest").expect(201);
+  const press = (id) => person.put(`/api/favourites/${id}`).expect(200);
+  const ids = async () => (await User.findById(body.user.id)).favourites.map((song) => song.id).sort();
+
+  await Promise.all(["desh", "hitman", "ninnukori", "sami-ninne"].map(press));
+  assert.deepEqual(await ids(), ["desh", "hitman", "ninnukori", "sami-ninne"]);
+
+  await person.delete("/api/favourites/desh").expect(200);
+  await Promise.all([press("desh"), press("desh"), person.delete("/api/favourites/hitman").expect(200)]);
+  assert.deepEqual(await ids(), ["desh", "ninnukori", "sami-ninne"], "the same song never comes twice");
+});
+
+test("a full list of favourites says so", async () => {
+  const person = browser();
+  const { body } = await person.post("/api/account/guest").expect(201);
+  const song = { name: "x", artist: "x", seconds: 60, audio: "https://example.com/x.mp3" };
+  const favourites = Array.from({ length: MOST_FAVOURITES }, (_, index) => ({ ...song, id: `old-${index}` }));
+  await User.updateOne({ _id: body.user.id }, { favourites });
+  assert.match((await person.put("/api/favourites/desh").expect(409)).body.message, /at most 500/);
+  await person.delete("/api/favourites/old-7").expect(200);
+  assert.equal((await person.put("/api/favourites/desh").expect(200)).body.songs.length, MOST_FAVOURITES);
 });
 
 test("the features list tells the website what is set up", async () => {

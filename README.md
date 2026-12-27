@@ -3,6 +3,8 @@
 A music player for learning songs by ear. Play a song, and where it gets hard, press "Practice a part": that part
 repeats, as slowly as you need, until you have it. *Paata* is Telugu for song.
 
+**Listen now:** https://rythmpaata.vercel.app
+
 ![Practising eleven seconds of a song: the part is yellow in the timeline and in the muggu](docs/practice.jpg)
 
 Every song draws its own muggu, the chalk drawings made in front of Telugu homes. The line grows while the song plays
@@ -34,8 +36,8 @@ browser ── website (React) ── /api ── Express ── MongoDB   accou
 ## Problems worth reading about
 
 - **A loop that turns in time.** The browser reports the time of a song only about four times a second, so a repeated
-  part would run on for up to a quarter of a second. While a song plays, the player looks on every frame instead.
-  [`audio.js`](Frontend/src/player/audio.js)
+  part would run on for up to a quarter of a second. While a song plays, the player looks on every frame instead. Only in a
+  hidden tab, where the browser draws no frames, a part can still run on that long. [`audio.js`](Frontend/src/player/audio.js)
 - **Time stays out of Redux.** The time changes 60 times a second. In the store it would redraw the page every time, so
   the timeline and the muggu listen to the audio and change only themselves. Everything that changes on a click (song,
   order, speed, part) is in the store. [`playerSlice.js`](Frontend/src/player/playerSlice.js)
@@ -50,7 +52,7 @@ browser ── website (React) ── /api ── Express ── MongoDB   accou
 
 ## Run it on your computer
 
-You need Node.js 22 or newer and MongoDB.
+You need Node.js 24 and MongoDB.
 
 ```
 npm run setup
@@ -72,8 +74,11 @@ Open http://localhost:5174.
 npm test
 ```
 
-The API tests run against a throw-away MongoDB database and a pretend Jamendo. The website tests cover the drawings, the
-order of the songs and the times. GitHub runs them on every push.
+The API tests run against a throw-away MongoDB database and a pretend Jamendo. The website tests cover the
+repeating part, the drawings, the order of the songs and the times. GitHub runs them on every push.
+
+What was wrong before, which ways there were to repair it, and why one was chosen is written in
+[DECISIONS.md](DECISIONS.md).
 
 ## Where things are
 

@@ -12,6 +12,7 @@ const LINES = {
   muted: "M4.5 9.5v5H8l4.5 4v-13L8 9.5zM16.5 9.7l4.6 4.6M21.1 9.7l-4.6 4.6",
   close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   down: "M6 9.5l6 6 6-6",
+  up: "M6 14.5l6-6 6 6",
 };
 const SOLID = ["play", "next", "previous"];
 

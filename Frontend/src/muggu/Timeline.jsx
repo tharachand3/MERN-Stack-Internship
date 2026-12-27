@@ -4,6 +4,7 @@ import { clock } from "../lib/time.js";
 import { changePart, hearPartAgain, seek, useTime } from "../player/audio.js";
 import { selectPlayer } from "../player/playerSlice.js";
 import { braid } from "./muggu.js";
+import { viewOf } from "./view.js";
 
 const UNIT = 9; // half the distance between two dots, in pixels
 const MARGIN = 2;
@@ -26,13 +27,7 @@ const Row = ({ drawing, name, ...rest }) => (
   </svg>
 );
 
-// What the timeline shows: the whole song, or the part with a little room around it.
-// In a long song ten seconds are a few pixels, too small to set by hand.
-const viewOf = (part, length) => {
-  if (!part) return { from: 0, to: length || 1 };
-  const room = Math.max(5, (part.end - part.start) / 2);
-  return { from: Math.max(0, part.start - room), to: Math.min(length, part.end + room) };
-};
+const MOVING_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
 
 // One end of the part that repeats. Drag it, or use the arrow keys.
 const Handle = ({ end, part, view, setHeld }) => {
@@ -62,7 +57,7 @@ const Handle = ({ end, part, view, setHeld }) => {
       value={part[end]}
       onChange={(event) => dispatch(changePart({ [end]: Number(event.target.value) }))}
       onPointerDown={hold}
-      onKeyUp={again}
+      onKeyUp={(event) => MOVING_KEYS.includes(event.key) && again()} // not for Tab, which only comes to visit
       aria-label={end === "start" ? "Start of the part" : "End of the part"}
       aria-valuetext={clock(part[end], true)}
     />

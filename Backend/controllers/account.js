@@ -2,7 +2,7 @@ import { features, frontendUrl } from "../config/env.js";
 import { HttpError, route } from "../middleware/errors.js";
 import { signIn, signOut } from "../middleware/session.js";
 import { Part } from "../models/part.js";
-import { User } from "../models/user.js";
+import { MOST_FAVOURITES, User } from "../models/user.js";
 import { sendResetLink } from "../services/mail.js";
 
 const GUEST_DAYS = 7;
@@ -16,6 +16,19 @@ const answer = (res, user, status = 200) => res.status(status).json({ user: user
 // Guests' things delete themselves. This keeps them once the guest has an account.
 const keepForGood = (parts, owner) =>
   Part.updateMany(parts, { $set: { user: owner._id }, $unset: { expiresAt: 1 } });
+
+// Signing in as somebody else would leave a guest's things where nobody can reach
+// them, so they come along. Songs beyond the limit stay out: a full list must not
+// keep anybody from signing in.
+const bringGuestThings = async (guest, user) => {
+  if (!guest?.isGuest) return;
+  const known = new Set(user.favourites.map((song) => song.id));
+  const added = guest.favourites.filter((song) => !known.has(song.id));
+  user.favourites.push(...added.slice(0, MOST_FAVOURITES - user.favourites.length));
+  await user.save();
+  await keepForGood({ user: guest._id }, user);
+  await guest.deleteOne();
+};
 
 // GET /api/account - who is signed in? The answer may be "nobody".
 export const whoAmI = (req, res) => res.json({ user: req.user?.toPublic() ?? null });
@@ -58,15 +71,7 @@ export const logIn = route(async (req, res) => {
     throw new HttpError(401, "Wrong email or password");
   }
 
-  const guest = req.user?.isGuest ? req.user : null;
-  if (guest) {
-    // Take along what was saved before signing in.
-    const known = new Set(user.favourites.map((song) => song.id));
-    user.favourites.push(...guest.favourites.filter((song) => !known.has(song.id)));
-    await user.save();
-    await keepForGood({ user: guest._id }, user);
-    await guest.deleteOne();
-  }
+  await bringGuestThings(req.user, user);
   signIn(res, user);
   answer(res, user);
 });
@@ -77,10 +82,11 @@ export const logOut = (req, res) => {
   res.json({ user: null });
 };
 
+// Compares on a second copy of the user. Putting the saved hash on the copy that
+// is about to be saved would look like a new password, and it would be hashed again.
 const confirmPassword = async (user, password) => {
-  const { password: saved } = await User.findById(user._id).select("+password");
-  user.password = saved; // so that hasPassword can compare
-  if (!(await user.hasPassword(password))) throw new HttpError(403, "The current password is not correct");
+  const saved = await User.findById(user._id).select("+password");
+  if (!(await saved.hasPassword(password))) throw new HttpError(403, "The current password is not correct");
 };
 
 // PATCH /api/account - name, photo, email or password. The last two need the current password.
@@ -120,6 +126,7 @@ export const resetPassword = route(async (req, res) => {
   if (!user) throw new HttpError(400, "This link has expired. Please ask for a new one.");
   user.set({ password: req.body.password, resetToken: undefined, resetExpiresAt: undefined });
   await user.save();
+  await bringGuestThings(req.user, user);
   signIn(res, user);
   answer(res, user);
 });
