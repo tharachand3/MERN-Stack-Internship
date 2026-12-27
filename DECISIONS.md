@@ -35,3 +35,25 @@ that will be saved."
 
 **Good to know.** Anybody who already changed their email on the live site needs a new password, because the old one
 cannot be got back from a hash of a hash.
+
+### 2. Two hearts pressed close together, and one was lost
+
+**What was wrong.** Pressing a second heart before the first one had answered gave "Something went wrong on our side",
+and that song was not saved.
+
+**Why it happened.** Each request loaded the whole list, added one song in our own code, and saved the whole list back.
+When two requests do this at the same time, both start from the same old list. Mongoose notices this by a version number
+and refuses the second one. This is called a race: the result depends on who comes first.
+
+**Options.**
+1. Let MongoDB make the change itself, in one step: `$push` to add and `$pull` to remove.
+2. Keep the code, and when the second one is refused, load the list again and try once more.
+3. Block all hearts on the page while one is waiting. Two open tabs would still break it.
+
+**Chosen: 1.** There is no moment between loading and saving any more, so there is nothing to race for. The checks "not
+already there" and "at most 500" are part of the same step.
+
+**Test.** Four hearts at the same moment are all kept, and the same heart pressed twice at once is kept only once.
+
+**Say it in one line.** "Read, change, write is not safe when two requests come together, so I moved the change into one
+atomic update in the database."

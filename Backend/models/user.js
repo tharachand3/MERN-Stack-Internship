@@ -8,6 +8,7 @@ const notGuest = function () {
 };
 // Slow on purpose, so a stolen database is hard to guess from. Tests use a quick one.
 const HASH_ROUNDS = process.env.NODE_ENV === "test" ? 4 : 12;
+export const MOST_FAVOURITES = 500;
 const LARGEST_PHOTO = 60_000; // letters. The browser makes the photo 160 x 160 first.
 
 const userSchema = new mongoose.Schema(
@@ -41,7 +42,7 @@ const userSchema = new mongoose.Schema(
     },
     favourites: {
       type: [savedSong],
-      validate: [(songs) => songs.length <= 500, "You can keep at most 500 favourites"],
+      validate: [(songs) => songs.length <= MOST_FAVOURITES, `You can keep at most ${MOST_FAVOURITES} favourites`],
     },
 
     // Guests can save songs without signing up. MongoDB deletes the account by
