@@ -12,6 +12,7 @@ const GIVE_UP_AFTER = 3;
 let store;
 let startAt = 0;
 let failures = 0;
+let goOnFrom = 0; // after the connection was lost
 const player = () => store.getState().player;
 const change = (values) => store.dispatch(playerChanged(values));
 
@@ -63,6 +64,7 @@ const start = async () => {
 const load = (from = 0) => {
   const song = selectSong(store.getState());
   startAt = from;
+  goOnFrom = 0;
   audio.src = song.audio;
   audio.defaultPlaybackRate = player().speed; // loading a song sets the speed back to this
   audio.playbackRate = player().speed;
@@ -92,7 +94,7 @@ export const togglePlay = () => () => {
   if (!player().songs.length) return;
   if (!audio.src || audio.error) {
     failures = 0;
-    load();
+    load(goOnFrom);
   } else if (audio.paused) start();
   else audio.pause();
 };
@@ -167,8 +169,17 @@ export const hearPartAgain = () => (dispatch) => dispatch(seek(player().part.sta
 export const stopPractising = () => (dispatch) => dispatch(playerChanged({ part: null }));
 
 // ---- what the browser tells us
+const NETWORK_ERROR = 2; // MediaError.MEDIA_ERR_NETWORK: the song had started to load
 const couldNotLoad = () => {
   if (!audio.src) return;
+  // Without a connection the next song would fail as well. Stay on this one, with its
+  // part, and go on from the same place when play is pressed again.
+  if (audio.error?.code === NETWORK_ERROR || !navigator.onLine) {
+    goOnFrom = startAt || audio.currentTime;
+    change({ status: "paused" });
+    toast.error("The connection was lost. Press play to go on from here.");
+    return;
+  }
   const song = selectSong(store.getState());
   failures += 1;
   if (failures >= GIVE_UP_AFTER || player().songs.length < 2) {

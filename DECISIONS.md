@@ -256,3 +256,24 @@ be that exact. The drawing test now follows the numbers of the curves.
 **Test of the tests.** Four lines were broken on purpose, one at a time, and each time a test failed.
 
 **Say it in one line.** "A test is only worth something if it fails when I break the code, so I broke the code to see."
+
+### 13. When the connection dropped, the player moved two songs ahead
+
+**What was wrong.** You practise a line, the connection drops for a moment, and the player stands on the third song. The
+part you had marked but not saved was gone. The message said "press play again", but play started another song.
+
+**Why it happened.** Every loading error was treated as "this file is broken, play the next one". Without a connection
+the next one fails too, and the one after that.
+
+**Options.**
+1. Look at why it failed. Without a connection, stay and remember the place. With a broken file, go to the next song.
+2. Always stay on the song. Then one broken file stops a whole list.
+3. Try again by itself every few seconds. Music that starts by itself after a minute is a surprise.
+
+**Chosen: 1.** The browser gives the reason: error code 2 means the network, and `navigator.onLine` is false without any
+connection. Play goes on from the same second, with the same part.
+
+**Test.** Lost at 36.5 seconds, play pressed too early, then again with a connection: same song, same part, 36.5 seconds.
+The test for a broken file still sees the next song.
+
+**Say it in one line.** "One error handler was covering two different problems, so I split it by the cause."

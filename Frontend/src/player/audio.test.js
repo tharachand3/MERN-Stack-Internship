@@ -35,6 +35,7 @@ class PretendAudio extends EventTarget {
   }
   async play() {
     this.paused = false;
+    if (!online || !filesWork) return this.breakWith(4);
     this.say("loadedmetadata");
     this.say("playing");
   }
@@ -52,6 +53,8 @@ class PretendAudio extends EventTarget {
   }
 }
 
+let online = true;
+let filesWork = true;
 let audio;
 globalThis.Audio = class extends PretendAudio {
   constructor() {
@@ -59,6 +62,7 @@ globalThis.Audio = class extends PretendAudio {
     audio = this;
   }
 };
+Object.defineProperty(globalThis, "navigator", { value: { get onLine() { return online; } } });
 let nextFrame = null;
 globalThis.requestAnimationFrame = (work) => {
   nextFrame = work;
@@ -145,4 +149,33 @@ test("a part cannot become shorter than one second or leave the song", () => {
   assert.deepEqual(now().part, { start: 30, end: 40 });
   store.dispatch(player.changePart({ start: -4, end: 999 }));
   assert.deepEqual(now().part, { start: 0, end: 200 });
+});
+
+test("when the connection is lost, the song and its part stay, and play goes on from there", () => {
+  practise(30, 40);
+  audio.runTo(36.5);
+  audio.breakWith(2);
+  assert.equal(song(), "one");
+  assert.deepEqual(now().part, { start: 30, end: 40 });
+  assert.equal(now().status, "paused");
+
+  online = false; // play is pressed too early
+  store.dispatch(player.togglePlay());
+  assert.equal(song(), "one");
+  assert.equal(now().status, "paused");
+
+  online = true;
+  store.dispatch(player.togglePlay());
+  assert.equal(audio.currentTime, 36.5);
+  assert.equal(now().status, "playing");
+});
+
+test("a broken file is skipped, and after three the player stops", () => {
+  audio.breakWith(4);
+  assert.equal(song(), "two");
+  filesWork = false;
+  store.dispatch(player.playList(songs, 0));
+  assert.equal(song(), "three");
+  assert.equal(now().status, "paused");
+  filesWork = true;
 });
