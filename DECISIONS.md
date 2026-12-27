@@ -78,3 +78,26 @@ guest that nobody could reach any more.
 **Test.** Two who ask at the same time get one piece of work. In the browser, two hearts now make one guest with both songs.
 
 **Say it in one line.** "Two callers needed the same thing at the same time, so I let them share one promise."
+
+### 4. The arrow keys could not move the yellow handles
+
+**What was wrong.** The two handles set where a part starts and ends. With the mouse they worked. With the arrow keys the
+handle jumped back every time, so people who use the keyboard could not use the main feature exactly.
+
+**Why it happened.** A slider can only stand on "minimum plus a number of steps". The step is 0.1, and the minimum was
+the start of the part minus half its length. For a part of 11 seconds one key press changed that half by 0.05. So the
+allowed places lay between two tenths, the browser moved the value to the closest one, and our own rounding moved it
+back.
+
+**Options.**
+1. Keep the room around the part in whole seconds, so the steps always fall on tenths.
+2. Set `step="any"`. Then one key press moves by a hundredth of the whole slider, which is not a fixed amount.
+3. Catch the arrow keys and move the handle in our own code. That means writing again what the browser already does.
+
+**Chosen: 1.** One `Math.ceil`, in [`view.js`](Frontend/src/muggu/view.js). It moved to its own file so that it can be
+tested. Also, visiting a handle with the Tab key does not jump the music back to the start of the part any more.
+
+**Test.** Eight presses move the handle by eight tenths, for six lengths, both handles, both directions. With the old rule
+this test fails.
+
+**Say it in one line.** "The value was right but the grid under it had moved, so the browser kept snapping it back."
