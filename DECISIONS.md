@@ -122,3 +122,20 @@ drawing still fills all free space.
 none of them does.
 
 **Say it in one line.** "I tested with the height that is left after the browser's own bars, not the height of the phone."
+
+### 6. Opening the player on a phone lost your place in the list
+
+**What was wrong.** You scrolled down to a song, opened the player, closed it, and the list was back at the top.
+
+**Why it happened.** To stop the page behind the player from scrolling, its height was set to one screen. A page of one
+screen has nothing to scroll, so the browser set the scroll position to 0.
+
+**Options.**
+1. Forbid scrolling on the page, and leave its height alone.
+2. Remember the position when the player opens and scroll back when it closes. This needs more code, and the page jumps.
+
+**Chosen: 1.** One line of CSS on `html`. There is nothing to restore, because nothing is lost.
+
+**Test.** In a browser at 360 x 676: position 1200 before, 0 after with the old rule, 1200 after with the new one.
+
+**Say it in one line.** "To lock scrolling, lock the scrolling. Do not change the height."

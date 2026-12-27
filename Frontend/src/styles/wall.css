@@ -84,7 +84,8 @@
 }
 @media (max-width: 959px) {
   .house { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
-  .house[data-floor-open="true"] { height: 100dvh; overflow: hidden; }
+  /* The page behind the open player stands still. Its height stays, or the place in the list would be lost. */
+  html:has(.house[data-floor-open="true"]) { overflow: hidden; }
   .threshold { display: none; }
   .wall main { max-width: 720px; padding-top: 24px; }
   .top { flex-wrap: wrap; padding-top: 14px; }
