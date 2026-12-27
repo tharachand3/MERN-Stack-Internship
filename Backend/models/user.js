@@ -85,8 +85,8 @@ userSchema.statics.withResetToken = function (token) {
 
 // What the website may know about the person who is signed in.
 userSchema.methods.toPublic = function () {
-  const { name, email, photo, isGuest } = this;
-  return { id: this.id, name, email, photo, isGuest };
+  const { name, email, photo, isGuest, expiresAt } = this;
+  return { id: this.id, name, email, photo, isGuest, expiresAt }; // only a guest has expiresAt
 };
 
 export const User = mongoose.model("User", userSchema);

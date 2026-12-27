@@ -65,6 +65,7 @@ test("a guest who signs up keeps everything, for good", async () => {
   assert.equal(body.user.isGuest, true);
   const days = ((await User.findById(body.user.id)).expiresAt - Date.now()) / 86_400_000;
   assert.ok(days > 6.9 && days <= 7);
+  assert.ok(Date.parse(body.user.expiresAt) > Date.now(), "the website can say until when");
   await person.put("/api/favourites/ninnukori").expect(200);
   await person.post("/api/parts").send({ songId: "ninnukori", name: "Pallavi", start: 0, end: 20 }).expect(201);
   assert.ok((await Part.findOne({ user: body.user.id })).expiresAt, "a guest's parts delete themselves too");

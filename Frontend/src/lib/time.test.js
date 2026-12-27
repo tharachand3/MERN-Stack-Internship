@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clock } from "./time.js";
+import { clock, day } from "./time.js";
 
 test("times are written as minutes and seconds", () => {
   assert.equal(clock(0), "0:00");
@@ -15,4 +15,8 @@ test("the ends of a part also show tenths", () => {
   assert.equal(clock(32.6, true), "0:32.6");
   assert.equal(clock(33, true), "0:33");
   assert.equal(clock(59.96, true), "1:00");
+});
+
+test("a day is written the way it is said here", () => {
+  assert.equal(day(new Date(2027, 0, 3, 9).toISOString()), "3 January");
 });

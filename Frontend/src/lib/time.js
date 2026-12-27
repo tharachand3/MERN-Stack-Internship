@@ -6,3 +6,6 @@ export const clock = (seconds, exact = false) => {
   const rest = String(Math.floor((tenths % 600) / 10)).padStart(2, "0");
   return `${minutes}:${rest}${exact && tenths % 10 ? `.${tenths % 10}` : ""}`;
 };
+
+// A date from the server -> "3 January", in the time zone of the visitor
+export const day = (date) => new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "long" });

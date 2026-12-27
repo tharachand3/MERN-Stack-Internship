@@ -348,3 +348,19 @@ in 15 minutes. A college or hostel often shares one address. In a demo the 21st 
 the tests, so nobody would have noticed if they broke. The rules of the sign-in cookie now have a test too.
 
 **Say it in one line.** "A limit by address is a limit for everybody behind that address."
+
+### 18. "Kept for 7 days" was not true for things saved later
+
+**What was wrong.** The note for guests said that saved songs and parts are kept for 7 days. The 7 days start with the
+first save. A part saved on day 6 was gone one day later.
+
+**Options.**
+1. Say the real date: "kept until 3 January".
+2. Start the 7 days again with each save. Then the guest, all parts and the cookie have to move together each time, and
+   one that is forgotten makes a new bug.
+
+**Chosen: 1.** The promise was wrong, not the rule. The server already knew the date and only had to send it.
+
+**Test.** The answer for a guest holds the date, and the date is written the way it is said in India.
+
+**Say it in one line.** "It was cheaper and safer to correct the sentence than the system."
