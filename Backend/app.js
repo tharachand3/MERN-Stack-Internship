@@ -6,6 +6,7 @@ import * as account from "./controllers/account.js";
 import * as saved from "./controllers/saved.js";
 import { getSongs } from "./controllers/songs.js";
 import { notFound, route, sendError } from "./middleware/errors.js";
+import { onlyFromOurPages } from "./middleware/origin.js";
 import { limitTo } from "./middleware/limits.js";
 import { maybeSignedIn, signedIn } from "./middleware/session.js";
 import { User } from "./models/user.js";
@@ -13,7 +14,7 @@ import { User } from "./models/user.js";
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "100kb" }), cookieParser());
+app.use(onlyFromOurPages, express.json({ limit: "100kb" }), cookieParser());
 
 // ---- works without a database, so visitors can always listen
 app.get("/api/features", (req, res) => res.json(features()));

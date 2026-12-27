@@ -16,3 +16,12 @@ test("without a database visitors can listen, and saving says why it cannot", as
   const { body } = await request(app).post("/api/account/guest").expect(503);
   assert.match(body.message, /still play songs/);
 });
+
+test("other websites can link to us, but cannot change anything", async () => {
+  const from = (site, call) => call.set("Sec-Fetch-Site", site);
+  await from("cross-site", request(app).post("/api/account/guest")).expect(403);
+  await from("cross-site", request(app).delete("/api/account/session")).expect(403);
+  await from("cross-site", request(app).get("/api/songs")).expect(200);
+  await from("same-origin", request(app).delete("/api/account/session")).expect(200);
+  await request(app).delete("/api/account/session").expect(200); // old browsers do not send it
+});

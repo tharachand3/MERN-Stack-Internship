@@ -388,3 +388,22 @@ says that the search did not work and shows "Try again". Saving a Jamendo song s
 **Test.** A pretend Jamendo that is down, silent, or fine: the right message and the right time in the cache each time.
 
 **Say it in one line.** "Do not cache an error, and do not dress an error up as an empty result."
+
+### 20. Another website could replace a guest's cookie
+
+**What was wrong.** A low risk, and nothing could be read or stolen. A page on another website could send a form to our
+address that makes a new guest. The answer brought a new cookie, and it replaced the old one. A guest has no password, so
+the songs saved before were out of reach.
+
+**Why it happened.** The cookie is `SameSite=Lax`, so it does not travel with such a form. That protects what is behind
+the cookie. But the rule is about sending cookies, not about receiving a new one.
+
+**Options.**
+1. Refuse changes that come from another website. The browser says so in the `Sec-Fetch-Site` header.
+2. A secret token in every form (a CSRF token). Stronger for old browsers, but much more code for this small risk.
+
+**Chosen: 1.** Six lines in [`origin.js`](Backend/middleware/origin.js). Requests without the header still work.
+
+**Test.** From another website: changes are refused, reading works. From our own pages everything works.
+
+**Say it in one line.** "SameSite decides when a cookie is sent. It does not stop a new one from being set."
