@@ -158,3 +158,23 @@ is. The arrow and Escape go one step back too, so no extra steps pile up. A seco
 **Test.** In a browser: opened and closed by Back, by the arrow, by Escape, from Search, and after a reload.
 
 **Say it in one line.** "If something looks like a screen, Back must close it, so it belongs in the history."
+
+### 8. With the keyboard you walked behind the open player
+
+**What was wrong.** On a phone, or on a laptop zoomed to 150% and more, the player covers the page. The Tab key still
+went to the menu and to every song behind it, more than 60 stops that nobody could see. After closing the player, the
+keyboard was nowhere.
+
+**Why it happened.** Covering something with CSS only changes what you see. The page below stays active.
+
+**Options.**
+1. Mark the page behind as `inert` while the player is open. The browser then skips it for keyboard and screen reader.
+2. Catch the Tab key and send it back to the first button. This is called a focus trap, and it misses screen readers.
+3. Use the `<dialog>` element. On a laptop the player is not a dialog but a part of the page, so there would be two.
+
+**Chosen: 1.** One word, and it is part of the browser. When the player closes, the keyboard goes back to the strip that
+opened it. When the window becomes wide while the player is open, the page becomes active again by itself.
+
+**Test.** 30 presses of Tab in the open player: none behind it. After Escape: on the strip.
+
+**Say it in one line.** "Hidden for the eyes is not hidden for the keyboard. `inert` hides it for both."

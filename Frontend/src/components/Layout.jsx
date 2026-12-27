@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
 import { useCanSave, useGetAccountQuery, useGetSongsQuery } from "../api.js";
+import { useWide } from "../lib/useWide.js";
 import { prepareList, togglePlay } from "../player/audio.js";
 import Floor, { FloorStrip } from "../player/Floor.jsx";
 
@@ -46,7 +47,8 @@ const useFirstSong = () => {
 const useFloor = () => {
   const { pathname, search, state } = useLocation();
   const navigate = useNavigate();
-  const isOpen = Boolean(state?.player);
+  const wide = useWide(); // the player stands next to the page then, and covers nothing
+  const isOpen = Boolean(state?.player) && !wide;
 
   const open = () => navigate({ pathname, search }, { state: { player: true }, preventScrollReset: true });
   const close = useCallback(() => {
@@ -65,10 +67,10 @@ export default function Layout() {
 
   return (
     <div className="house" data-floor-open={floor.isOpen}>
-      <a href="#main" className="skip">Skip to the songs</a>
+      <a href="#main" className="skip" inert={floor.isOpen}>Skip to the songs</a>
       <Floor open={floor.isOpen} onClose={floor.close} />
       <div className="threshold" />
-      <div className="wall">
+      <div className="wall" inert={floor.isOpen}> {/* the Tab key must not walk behind the open player */}
         <header className="top">
           <Link to="/" className="wordmark">Rythmpaata</Link>
           <nav aria-label="Main">

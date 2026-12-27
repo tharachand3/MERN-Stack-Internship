@@ -71,10 +71,19 @@ export default function Floor({ open, onClose }) {
 export function FloorStrip({ onOpen, hidden }) {
   const song = useSelector(selectSong);
   const { length } = useSelector(selectPlayer);
+  const openButton = useRef(null);
+  const wasHidden = useRef(hidden);
+
+  // When the player closes, the keyboard goes back to the button that opened it.
+  useEffect(() => {
+    if (wasHidden.current && !hidden) openButton.current?.focus({ preventScroll: true });
+    wasHidden.current = hidden;
+  }, [hidden]);
+
   if (!song) return null;
   return (
     <div className="strip" hidden={hidden}>
-      <button type="button" className="strip-open" onClick={onOpen}>
+      <button type="button" className="strip-open" onClick={onOpen} ref={openButton}>
         <LiveMuggu id={song.id} length={length} />
         <span>
           <b>{song.name}</b>
