@@ -19,6 +19,7 @@ export default function Heart({ song }) {
   const on = pressed ?? saved;
 
   const press = async () => {
+    if (pressed !== null) return; // still waiting. A disabled button would lose the keyboard's place.
     setPressed(!on);
     try {
       await accountForSaving();
@@ -34,7 +35,6 @@ export default function Heart({ song }) {
       type="button"
       className="round heart"
       aria-pressed={on}
-      disabled={pressed !== null}
       onClick={press}
       aria-label={`${song.name} is a favourite`}
     >

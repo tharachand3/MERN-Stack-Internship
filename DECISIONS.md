@@ -178,3 +178,23 @@ opened it. When the window becomes wide while the player is open, the page becom
 **Test.** 30 presses of Tab in the open player: none behind it. After Escape: on the strip.
 
 **Say it in one line.** "Hidden for the eyes is not hidden for the keyboard. `inert` hides it for both."
+
+### 9. After some buttons the keyboard was nowhere, and Space played music instead
+
+**What was wrong.** Press a heart with the Space key, then press Space again to undo it. The heart did not change and the
+music started. The same happened after "Practice a part", "Stop repeating", removing a part and signing in.
+
+**Why it happened.** The browser takes the keyboard away from a button that is switched off or removed. The heart was
+switched off while the server answered, and the other buttons disappear after a press. With the keyboard nowhere, Space
+means play and pause here.
+
+**Options.**
+1. Do not switch the button off, but ignore a second press. When a button disappears, move the keyboard to the next
+   sensible place.
+2. Give up the Space shortcut. This hides one result and leaves people lost on the page.
+
+**Chosen: 1.** The keyboard moves only after a press by the person, so nothing jumps when the next song starts.
+
+**Test.** In a browser with the keyboard only: heart twice, practise, save, stop, remove, sign up.
+
+**Say it in one line.** "`disabled` also takes the focus away, so for a short wait I ignore the second press instead."

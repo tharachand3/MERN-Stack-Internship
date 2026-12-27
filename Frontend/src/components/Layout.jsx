@@ -1,7 +1,8 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
 import { useCanSave, useGetAccountQuery, useGetSongsQuery } from "../api.js";
+import { focusPage } from "../lib/focusPage.js";
 import { useWide } from "../lib/useWide.js";
 import { prepareList, togglePlay } from "../player/audio.js";
 import Floor, { FloorStrip } from "../player/Floor.jsx";
@@ -42,6 +43,16 @@ const useFirstSong = () => {
   }, [songs, dispatch]);
 };
 
+// After signing in, the form is gone and the keyboard with it. A link in the menu
+// is still there after a press, so then nothing has to move.
+const useKeyboardOnNewPage = (pathname) => {
+  const last = useRef(pathname);
+  useEffect(() => {
+    if (last.current !== pathname && document.activeElement === document.body) focusPage();
+    last.current = pathname;
+  }, [pathname]);
+};
+
 // On a phone the player covers the whole screen, so people press Back to leave it.
 // That is why "open" is a step in the browser's history and not only a state in here.
 const useFloor = () => {
@@ -62,6 +73,7 @@ const useFloor = () => {
 export default function Layout() {
   const floor = useFloor(); // only matters on a phone
   const { pathname } = useLocation();
+  useKeyboardOnNewPage(pathname);
   useSpaceBar();
   useFirstSong();
 

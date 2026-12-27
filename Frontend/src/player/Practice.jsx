@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useDispatch, useSelector } from "react-redux";
 import { reason, useAccountForSaving, useAddPartMutation, useCanSave } from "../api.js";
@@ -35,11 +35,25 @@ export default function Practice() {
   const [addPart] = useAddPartMutation();
   const accountForSaving = useAccountForSaving();
   const canSave = useCanSave();
+  const panel = useRef(null);
+  const pressed = useRef(false);
+  const practising = Boolean(part);
+
+  // Both buttons that switch the panel disappear with it, so the keyboard moves to the
+  // first button of the new one. Only after a press: a new song also changes the panel.
+  const change = (action) => {
+    pressed.current = true;
+    dispatch(action);
+  };
+  useEffect(() => {
+    if (pressed.current) panel.current.querySelector("button").focus({ preventScroll: true });
+    pressed.current = false;
+  }, [practising]);
 
   if (!part) {
     return (
-      <div className="practice-start">
-        <button type="button" className="button chalk" onClick={() => dispatch(practiseLastSeconds())}>
+      <div className="practice-start" ref={panel}>
+        <button type="button" className="button chalk" onClick={() => change(practiseLastSeconds())}>
           Practice a part
         </button>
         <p>Repeats the last 10 seconds. Set the exact start and end after that.</p>
@@ -63,7 +77,7 @@ export default function Practice() {
   };
 
   return (
-    <form className="practice" onSubmit={save}>
+    <form className="practice" onSubmit={save} ref={panel}>
       <div className="practice-ends">
         <End label="Start" end="start" part={part} />
         <End label="End" end="end" part={part} />
@@ -76,7 +90,7 @@ export default function Practice() {
             <span>{value}x</span>
           </label>
         ))}
-        <button type="button" className="button line" onClick={() => dispatch(stopPractising())}>Stop repeating</button>
+        <button type="button" className="button line" onClick={() => change(stopPractising())}>Stop repeating</button>
       </fieldset>
       <div className="practice-save" hidden={!canSave}>
         <label className="hidden" htmlFor="part-name">Name of this part</label>
@@ -87,7 +101,7 @@ export default function Practice() {
           placeholder="Name it, like “first line”"
           maxLength="60"
         />
-        <button className="button chalk" disabled={saving}>{saving ? "Saving" : "Save part"}</button>
+        <button className="button chalk">{saving ? "Saving" : "Save part"}</button>
       </div>
     </form>
   );

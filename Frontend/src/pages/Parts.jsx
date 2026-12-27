@@ -4,6 +4,7 @@ import { reason, useCanSave, useGetAccountQuery, useGetPartsQuery, useRemovePart
 import GuestNote from "../components/GuestNote.jsx";
 import Icon from "../components/Icon.jsx";
 import Status from "../components/Status.jsx";
+import { focusPage } from "../lib/focusPage.js";
 import { clock } from "../lib/time.js";
 import { MugguTile } from "../muggu/Muggu.jsx";
 import { playList } from "../player/audio.js";
@@ -11,15 +12,17 @@ import { selectPlayer, selectSong } from "../player/playerSlice.js";
 
 const Part = ({ saved }) => {
   const dispatch = useDispatch();
-  const [remove, { isLoading }] = useRemovePartMutation();
+  const [remove, { isLoading, isSuccess }] = useRemovePartMutation();
   const onPlayer = useSelector(selectSong);
   const { part } = useSelector(selectPlayer);
   const { id, song, name, start, end, speed } = saved;
   const current = onPlayer?.id === song.id && part?.start === start && part?.end === end;
 
   const onRemove = async () => {
+    if (isLoading || isSuccess) return;
     try {
       await remove(id).unwrap();
+      focusPage(); // this row and its button are about to go
       toast.success(`Removed “${name}”`);
     } catch (error) {
       toast.error(reason(error));
@@ -41,7 +44,7 @@ const Part = ({ saved }) => {
         </span>
         <span className="song-length">{speed}x</span>
       </button>
-      <button type="button" className="round" disabled={isLoading} onClick={onRemove} aria-label={`Remove ${name}`}>
+      <button type="button" className="round" onClick={onRemove} aria-label={`Remove ${name}`}>
         <Icon name="close" />
       </button>
     </li>
