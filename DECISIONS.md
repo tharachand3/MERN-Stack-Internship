@@ -364,3 +364,27 @@ first save. A part saved on day 6 was gone one day later.
 **Test.** The answer for a guest holds the date, and the date is written the way it is said in India.
 
 **Say it in one line.** "It was cheaper and safer to correct the sentence than the system."
+
+### 19. One slow minute at Jamendo could hide songs for an hour
+
+This one matters only when a Jamendo key is set up on the server.
+
+**What was wrong.** If Jamendo, the library with thousands more songs, was slow or down for a moment:
+- the 26 built-in songs waited for it too, up to 6 seconds;
+- a search said "Nothing found", although nobody had looked;
+- the hosting kept this short answer for an hour, so it was still shown after Jamendo was back.
+
+**Why it happened.** A failure was turned into an empty list, and an empty list looks like a real answer to everything
+that comes after it, also to the cache.
+
+**Options.**
+1. Send along if the list is complete, and keep an incomplete one for one minute only.
+2. Never keep any answer. Then every visit waits for Jamendo.
+3. Send our own songs first and the others later, in two answers. Faster, but the website has to change as well.
+
+**Chosen: 1,** and the server waits 3 seconds and not 6. If a search finds nothing and Jamendo did not answer, the page
+says that the search did not work and shows "Try again". Saving a Jamendo song says the reason too.
+
+**Test.** A pretend Jamendo that is down, silent, or fine: the right message and the right time in the cache each time.
+
+**Say it in one line.** "Do not cache an error, and do not dress an error up as an empty result."

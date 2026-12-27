@@ -81,6 +81,16 @@ test("when Jamendo is down or the key is refused, our songs still play", async (
   assert.ok((await songs({ mood: "happy" })).length >= 2);
   process.env.JAMENDO_URL = "http://127.0.0.1:1/";
   assert.ok((await songs({ mood: "rock" })).length >= 2);
+
+  const kept = async (query) => (await anyone().get("/api/songs").query(query).expect(200)).headers["cache-control"];
+  assert.match(await kept({ mood: "rock" }), /s-maxage=60\b/, "a short list is not kept for an hour");
+  assert.match(await kept({ mood: "carnatic" }), /s-maxage=3600/, "this mood never needs Jamendo");
+  const failed = await anyone().get("/api/songs").query({ search: "zzzz" }).expect(503);
+  assert.match(failed.body.message, /try again/);
+
+  const person = browser();
+  await person.post("/api/account/guest").expect(201);
+  assert.match((await person.put("/api/favourites/jamendo-5").expect(503)).body.message, /Jamendo does not answer/);
   process.env.JAMENDO_URL = `http://127.0.0.1:${fakeJamendo.address().port}/`;
 });
 
