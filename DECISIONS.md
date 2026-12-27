@@ -236,3 +236,23 @@ because then nobody knows if you are signed in.
 **Test.** In a browser with the call failing and then working again: the message, "Try again", and the songs are back.
 
 **Say it in one line.** "'No data' and 'the request failed' are two different states, and mixing them scares people."
+
+### 12. The main feature had no test
+
+**What was wrong.** The line that turns a part back to its start could be deleted, and all tests still passed. The test
+for the drawings passed too when half of the line was missing.
+
+**Why it happened.** The player needs an `<audio>` element and a screen that draws frames, and Node.js has neither. The
+drawing test looked for the letter "Z" at the end of the path, but our code always writes a "Z".
+
+**Options.**
+1. Give the real player code a pretend `<audio>` and a pretend screen, about 60 lines inside the test.
+2. Test in a real browser with a package like Playwright. Closer to real life, but slower, and a new package.
+3. Try it by hand before every release. People forget.
+
+**Chosen: 1.** With a pretend clock the test can say "39.99 seconds: not yet, 40.01 seconds: now". A real browser cannot
+be that exact. The drawing test now follows the numbers of the curves.
+
+**Test of the tests.** Four lines were broken on purpose, one at a time, and each time a test failed.
+
+**Say it in one line.** "A test is only worth something if it fails when I break the code, so I broke the code to see."
