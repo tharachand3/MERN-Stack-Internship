@@ -79,6 +79,12 @@
 
 /* ---- practising a part ---- */
 .floor[data-practising="true"] .speed { display: none; } /* it has its own speeds */
+/* The drawing gives up its place, so that "Save part" is on the screen without scrolling. */
+.floor[data-practising="true"] .floor-muggu { min-height: 84px; }
+@media (max-height: 640px) {
+  .floor[data-practising="true"] .floor-muggu { min-height: 56px; }
+  .floor[data-practising="true"] .about { display: none; }
+}
 .practice-start { display: flex; align-items: center; gap: 16px; }
 .practice-start .button { flex: none; }
 .practice-start p { line-height: 1.35; }

@@ -101,3 +101,24 @@ tested. Also, visiting a handle with the Tab key does not jump the music back to
 this test fails.
 
 **Say it in one line.** "The value was right but the grid under it had moved, so the browser kept snapping it back."
+
+### 5. "Save part" was below the edge of the screen
+
+**What was wrong.** On common phones, and on a laptop of 1366 x 768 with the browser's bars, the row with "Save part" was
+cut off while practising. The player can be scrolled, but nothing shows that. A new visitor could set a part and never
+learn that it can be kept.
+
+**Why it happened.** The drawing never became smaller than 170 pixels, so everything below it was pushed down.
+
+**Options.**
+1. Let the drawing become smaller, but only while a part is being practised.
+2. Make all buttons smaller. Then they are harder to press with a thumb.
+3. Fix "Save part" to the bottom edge. It would cover other controls on the smallest phones.
+
+**Chosen: 1.** While you practise, the buttons matter more than the picture. On a tall screen nothing changes, because the
+drawing still fills all free space.
+
+**Test.** Measured in a browser at ten sizes from 320 x 568 to 1366 x 633. Before, eight of nine needed scrolling. Now
+none of them does.
+
+**Say it in one line.** "I tested with the height that is left after the browser's own bars, not the height of the phone."
