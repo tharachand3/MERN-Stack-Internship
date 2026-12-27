@@ -179,3 +179,23 @@ test("a broken file is skipped, and after three the player stops", () => {
   assert.equal(now().status, "paused");
   filesWork = true;
 });
+
+test("a slow speed ends with its part, and a speed chosen for listening stays", () => {
+  practise(30, 40, { speed: 0.5 });
+  assert.equal(audio.playbackRate, 0.5);
+  store.dispatch(player.playList(songs, 1));
+  assert.deepEqual([audio.playbackRate, now().speed], [1, 1], "another song");
+
+  store.dispatch(player.setSpeed(1.25));
+  for (const end of [player.stopPractising(), player.skip(1), player.playList(songs, 2)]) {
+    store.dispatch(player.practiseLastSeconds());
+    store.dispatch(player.setSpeed(0.75));
+    store.dispatch(end);
+    assert.deepEqual([audio.playbackRate, now().speed, now().part], [1.25, 1.25, null]);
+  }
+
+  practise(30, 40, { speed: 0.5 });
+  practise(50, 60, { speed: 0.75 });
+  store.dispatch(player.stopPractising());
+  assert.equal(now().speed, 1.25, "two saved parts after each other");
+});

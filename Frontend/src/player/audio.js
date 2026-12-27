@@ -13,6 +13,7 @@ let store;
 let startAt = 0;
 let failures = 0;
 let goOnFrom = 0; // after the connection was lost
+let usualSpeed = 1; // the speed from before a part was practised
 const player = () => store.getState().player;
 const change = (values) => store.dispatch(playerChanged(values));
 
@@ -80,8 +81,17 @@ const load = (from = 0) => {
   }
 };
 
+// A slow speed belongs to the part. When the part ends, the usual speed comes back.
+const endPart = () => {
+  if (!player().part) return;
+  change({ part: null });
+  store.dispatch(setSpeed(usualSpeed));
+};
+
 // Plays "songs[index]" and then goes on with the rest of the list.
 export const playList = (songs, index, { part, speed } = {}) => (dispatch) => {
+  endPart();
+  usualSpeed = player().speed;
   dispatch(songStarted({ songs, index, part, shuffle: player().shuffle && !part }));
   if (speed) dispatch(playerChanged({ speed }));
   failures = 0;
@@ -101,8 +111,8 @@ export const togglePlay = () => () => {
 
 export const skip = (step) => (dispatch) => {
   if (!player().songs.length) return;
+  endPart();
   if (step < 0 && audio.currentTime > RESTART_AFTER) {
-    dispatch(playerChanged({ part: null }));
     dispatch(seek(0));
     return;
   }
@@ -150,6 +160,7 @@ export const practiseLastSeconds = () => (dispatch) => {
   const now = audio.currentTime;
   const from = Math.max(0, Math.floor(now) - LAST_SECONDS);
   const to = Math.min(songLength(), Math.max(Math.ceil(now), from + LAST_SECONDS));
+  usualSpeed = player().speed;
   dispatch(playerChanged({ part: { start: from, end: to } }));
   if (!audio.src) return load(from);
   dispatch(seek(from));
@@ -166,7 +177,7 @@ export const changePart = (values) => (dispatch) => {
 
 export const hearPartAgain = () => (dispatch) => dispatch(seek(player().part.start));
 
-export const stopPractising = () => (dispatch) => dispatch(playerChanged({ part: null }));
+export const stopPractising = () => () => endPart();
 
 // ---- what the browser tells us
 const NETWORK_ERROR = 2; // MediaError.MEDIA_ERR_NETWORK: the song had started to load
@@ -188,6 +199,7 @@ const couldNotLoad = () => {
     return;
   }
   toast.error(`“${song.name}” cannot be loaded, so the next song plays.`);
+  endPart();
   store.dispatch(moved(1));
   load();
 };

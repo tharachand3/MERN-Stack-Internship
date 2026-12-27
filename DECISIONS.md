@@ -277,3 +277,21 @@ connection. Play goes on from the same second, with the same part.
 The test for a broken file still sees the next song.
 
 **Say it in one line.** "One error handler was covering two different problems, so I split it by the cause."
+
+### 14. After slow practice, every other song was slow too
+
+**What was wrong.** Open a saved part at 0.5x, then pick another song: it also played at half speed. On a phone nothing
+shows the speed until the player is opened, so the song only sounded wrong.
+
+**Why it happened.** There is one speed in the player. The part set it, and nothing set it back.
+
+**Options.**
+1. Remember the speed from before the part, and bring it back when the part ends.
+2. Always go back to 1x. Then somebody who listens at 1.25x loses that choice after each practice.
+3. Show the speed on the strip. It explains the slow song, but it does not repair it.
+
+**Chosen: 1.** All the ways to leave a part (stop, next, another song) now go through one function, `endPart`.
+
+**Test.** Three ways to leave a part, two parts after each other, and a chosen 1.25x that comes back each time.
+
+**Say it in one line.** "The slow speed belonged to the part, but I had stored it in the player."
