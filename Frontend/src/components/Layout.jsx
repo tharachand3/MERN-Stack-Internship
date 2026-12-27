@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { Link, NavLink, Outlet, ScrollRestoration } from "react-router-dom";
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from "react-router-dom";
 import { useCanSave, useGetAccountQuery, useGetSongsQuery } from "../api.js";
 import { prepareList, togglePlay } from "../player/audio.js";
 import Floor, { FloorStrip } from "../player/Floor.jsx";
@@ -41,24 +41,38 @@ const useFirstSong = () => {
   }, [songs, dispatch]);
 };
 
+// On a phone the player covers the whole screen, so people press Back to leave it.
+// That is why "open" is a step in the browser's history and not only a state in here.
+const useFloor = () => {
+  const { pathname, search, state } = useLocation();
+  const navigate = useNavigate();
+  const isOpen = Boolean(state?.player);
+
+  const open = () => navigate({ pathname, search }, { state: { player: true }, preventScrollReset: true });
+  const close = useCallback(() => {
+    if (isOpen) navigate(-1); // a second press must not leave the page as well
+  }, [isOpen, navigate]);
+  return { isOpen, open, close };
+};
+
 // The front of a house: a lime-washed wall with the songs, a yellow threshold,
 // and the red floor where the muggu is drawn.
 export default function Layout() {
-  const [floorOpen, setFloorOpen] = useState(false); // only matters on a phone
-  const close = useCallback(() => setFloorOpen(false), []);
+  const floor = useFloor(); // only matters on a phone
+  const { pathname } = useLocation();
   useSpaceBar();
   useFirstSong();
 
   return (
-    <div className="house" data-floor-open={floorOpen}>
+    <div className="house" data-floor-open={floor.isOpen}>
       <a href="#main" className="skip">Skip to the songs</a>
-      <Floor open={floorOpen} onClose={close} />
+      <Floor open={floor.isOpen} onClose={floor.close} />
       <div className="threshold" />
       <div className="wall">
         <header className="top">
           <Link to="/" className="wordmark">Rythmpaata</Link>
           <nav aria-label="Main">
-            <NavLink to="/" className={({ isActive }) => (isActive || location.pathname.startsWith("/mood/") ? "active" : "")} end>Listen</NavLink>
+            <NavLink to="/" className={({ isActive }) => (isActive || pathname.startsWith("/mood/") ? "active" : "")} end>Listen</NavLink>
             <NavLink to="/search">Search</NavLink>
             <NavLink to="/favourites">Favourites</NavLink>
             <NavLink to="/practice">Practice</NavLink>
@@ -73,7 +87,7 @@ export default function Layout() {
           </p>
         </footer>
       </div>
-      <FloorStrip onOpen={() => setFloorOpen(true)} hidden={floorOpen} />
+      <FloorStrip onOpen={floor.open} hidden={floor.isOpen} />
       <ScrollRestoration />
     </div>
   );

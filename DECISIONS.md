@@ -139,3 +139,22 @@ screen has nothing to scroll, so the browser set the scroll position to 0.
 **Test.** In a browser at 360 x 676: position 1200 before, 0 after with the old rule, 1200 after with the new one.
 
 **Say it in one line.** "To lock scrolling, lock the scrolling. Do not change the height."
+
+### 7. The Back button left the site instead of closing the player
+
+**What was wrong.** On a phone the player covers the whole screen. People press Back to leave a screen like that. The
+page below changed instead, or the site closed and the music stopped.
+
+**Why it happened.** "Open" was only a `useState`. The browser knew nothing about it, so for Back it did not exist.
+
+**Options.**
+1. Make opening the player a step in the history, with the router we already use.
+2. Give the player its own address, like `/player`. Then the list below is gone, and sharing that address shows nothing.
+3. Listen to the browser's `popstate` event ourselves. Two parts of the code would then manage one history.
+
+**Chosen: 1.** "Open" is kept in the state of the history step. The address does not change and the list stays where it
+is. The arrow and Escape go one step back too, so no extra steps pile up. A second quick press on the arrow does nothing.
+
+**Test.** In a browser: opened and closed by Back, by the arrow, by Escape, from Search, and after a reload.
+
+**Say it in one line.** "If something looks like a screen, Back must close it, so it belongs in the history."
