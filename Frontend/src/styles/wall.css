@@ -49,7 +49,7 @@
 .status { padding: 26px 0; font-size: 1.1rem; }
 .status .button { margin-top: 14px; }
 .note { margin: 14px 0 18px; padding: 12px 16px; border-left: 6px solid var(--turmeric); background: var(--wall-light); }
-.wall main > h1 + .songs, .wall main > .search + .songs { margin-top: 18px; }
+.wall main > h1 + .songs, .wall main > .search ~ .songs { margin-top: 18px; }
 .steps { margin-top: 22px; counter-reset: step; max-width: 58ch; }
 .steps li { position: relative; padding: 0 0 20px 50px; font-size: 1.1rem; counter-increment: step; }
 .steps li::before {
@@ -83,6 +83,8 @@
   .house { display: grid; grid-template-columns: clamp(400px, 40vw, 600px) 16px minmax(0, 1fr); }
 }
 @media (max-width: 959px) {
+  /* The strip at the bottom is 79px high. A song reached with the Tab key stops above it. */
+  html { scroll-padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   .house { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   /* The page behind the open player stands still. Its height stays, or the place in the list would be lost. */
   html:has(.house[data-floor-open="true"]) { overflow: hidden; }

@@ -36,8 +36,12 @@ export default function Search() {
       />
       {!words && <p className="status">Try “veena”, “Joplin” or “varnam”.</p>}
       {words && error && <Status error={error} retry={refetch} />}
-      {words && !error && isFetching && <Status>Searching</Status>}
-      {songs?.length === 0 && <p className="status">Nothing found for “{words}”. Try one word, or the name of the artist.</p>}
+      {/* Always on the page, because a screen reader only reads changes inside a place it knows. */}
+      <div role="status">
+        {words && !error && isFetching && <p className="status">Searching</p>}
+        {songs?.length === 0 && <p className="status">Nothing found for “{words}”. Try one word, or the name of the artist.</p>}
+        {songs?.length > 0 && <p className="hidden">{songs.length === 1 ? "1 song found" : `${songs.length} songs found`}</p>}
+      </div>
       {songs?.length > 0 && <SongList songs={songs} label={`Songs for ${words}`} />}
     </>
   );

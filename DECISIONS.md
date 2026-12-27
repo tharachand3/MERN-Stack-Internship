@@ -198,3 +198,23 @@ means play and pause here.
 **Test.** In a browser with the keyboard only: heart twice, practise, save, stop, remove, sign up.
 
 **Say it in one line.** "`disabled` also takes the focus away, so for a short wait I ignore the second press instead."
+
+### 10. The song you reached with the Tab key was hidden, and "Nothing found" was silent
+
+**What was wrong.** Two small ones for people who do not use a mouse or do not see the screen.
+- On a small or zoomed window, about every fifth stop of the Tab key was completely behind the red strip at the bottom.
+- A search without a result showed "Nothing found", but a screen reader said nothing.
+
+**Why it happened.** The browser scrolls a reached button just into the window, and it does not know that a strip lies
+over the lower edge. A screen reader only reads changes inside a place marked as `role="status"`, and that place has to
+be there before the change.
+
+**Options for the strip.** `scroll-padding-bottom` tells the browser how much of the edge is taken. The other way is to
+scroll by hand after every Tab, which is more code and can fight with the browser.
+
+**Chosen.** `scroll-padding-bottom` with the height of the strip, and one status place that is always on the search page.
+It also says how many songs were found.
+
+**Test.** 51 presses of Tab at three window sizes: 11 hidden stops before on a phone, 0 now.
+
+**Say it in one line.** "The browser can do this itself. It only needed to know about my strip."
