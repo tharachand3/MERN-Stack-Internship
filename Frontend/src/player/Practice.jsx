@@ -31,7 +31,8 @@ export default function Practice() {
   const { part, speed } = useSelector(selectPlayer);
   const song = useSelector(selectSong);
   const [name, setName] = useState("");
-  const [addPart, { isLoading }] = useAddPartMutation();
+  const [saving, setSaving] = useState(false);
+  const [addPart] = useAddPartMutation();
   const accountForSaving = useAccountForSaving();
   const canSave = useCanSave();
 
@@ -48,6 +49,8 @@ export default function Practice() {
 
   const save = async (event) => {
     event.preventDefault();
+    if (saving) return;
+    setSaving(true);
     try {
       await accountForSaving();
       await addPart({ songId: song.id, name: name.trim() || `Part at ${clock(part.start)}`, ...part, speed }).unwrap();
@@ -56,6 +59,7 @@ export default function Practice() {
     } catch (error) {
       toast.error(reason(error));
     }
+    setSaving(false);
   };
 
   return (
@@ -83,7 +87,7 @@ export default function Practice() {
           placeholder="Name it, like “first line”"
           maxLength="60"
         />
-        <button className="button chalk" disabled={isLoading}>{isLoading ? "Saving" : "Save part"}</button>
+        <button className="button chalk" disabled={saving}>{saving ? "Saving" : "Save part"}</button>
       </div>
     </form>
   );

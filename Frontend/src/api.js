@@ -1,6 +1,7 @@
 // All calls to our server. RTK Query makes one React hook for each entry below,
 // remembers the answers, and loads them again when a tag is marked as outdated.
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { oneAtATime } from "./lib/oneAtATime.js";
 
 // These calls answer with the new state, so we can show it without asking again.
 const showNew = (query, pick) => async (_, { dispatch, queryFulfilled }) => {
@@ -107,11 +108,14 @@ export const reason = (error) =>
     ? "The server took too long to answer. Please try again."
     : "The server cannot be reached. Check your connection and try again.");
 
-// Saving needs an account, so somebody without one becomes a guest first.
+// Saving needs an account, so somebody without one becomes a guest first. Two hearts
+// pressed together must become the same guest, or the first one is left with a guest
+// that nobody can reach any more.
+const becomeGuest = oneAtATime();
 export const useAccountForSaving = () => {
   const { data: user } = useGetAccountQuery();
   const [startAsGuest] = useStartAsGuestMutation();
-  return async () => user ?? (await startAsGuest().unwrap()).user;
+  return async () => user ?? (await becomeGuest(() => startAsGuest().unwrap())).user;
 };
 
 // False when the server has no database. Then the site only plays.

@@ -57,3 +57,24 @@ already there" and "at most 500" are part of the same step.
 
 **Say it in one line.** "Read, change, write is not safe when two requests come together, so I moved the change into one
 atomic update in the database."
+
+### 3. A new visitor's first heart disappeared
+
+**What was wrong.** On a first visit, two hearts pressed quickly both looked saved. Later only the second song was in
+Favourites. Pressing "Save part" twice could also save the part twice.
+
+**Why it happened.** Somebody without an account becomes a guest at the first save. Both hearts asked for a guest, so
+there were two guests, and the cookie of the second replaced the cookie of the first. The first song was kept for a
+guest that nobody could reach any more.
+
+**Options.**
+1. Share one running request: while a guest is being made, everybody waits for the same answer.
+2. Make a guest for every visitor when the page opens. Then the database fills up with people who only listen.
+3. Block every heart until the first answer. That is slow to look at, and "Save part" would need the same.
+
+**Chosen: 1.** It is a small function, [`oneAtATime.js`](Frontend/src/lib/oneAtATime.js), and it can be tested alone.
+"Save part" now also stays off from the first press until the answer.
+
+**Test.** Two who ask at the same time get one piece of work. In the browser, two hearts now make one guest with both songs.
+
+**Say it in one line.** "Two callers needed the same thing at the same time, so I let them share one promise."
