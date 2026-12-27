@@ -328,3 +328,23 @@ until the guest removed some. Now the songs beyond 500 stay out and the sign-in 
 which had no test before.
 
 **Say it in one line.** "The rule belonged to 'signing in', not to one form, so it needed one place of its own."
+
+### 17. A whole class on one Wi-Fi counted as one person
+
+**What was wrong.** The server allows a number of tries for each internet address: 20 new guests in an hour, 15 sign-ins
+in 15 minutes. A college or hostel often shares one address. In a demo the 21st student would press a heart and read
+"Too many tries".
+
+**Why it happened.** The numbers were chosen for one person at home. Also, right passwords counted as tries.
+
+**Options.**
+1. Higher numbers for guests and sign-ups, and at sign-in count only the wrong passwords.
+2. Count each account and not each address. Then somebody can lock you out by typing your email with wrong passwords.
+3. No limits. Then guessing passwords is free.
+
+**Chosen: 1.** 200 guests and 100 sign-ups in an hour. Guessing stays at 15 wrong passwords in 15 minutes, as before.
+
+**Test.** Three wrong passwords and then "too many tries", but ten right ones are fine. The limits were switched off in
+the tests, so nobody would have noticed if they broke. The rules of the sign-in cookie now have a test too.
+
+**Say it in one line.** "A limit by address is a limit for everybody behind that address."

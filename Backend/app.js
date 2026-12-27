@@ -38,10 +38,11 @@ app.get(
   }),
 );
 
-app.post("/api/account", limitTo(20, 60), maybeSignedIn, account.signUp);
+app.post("/api/account", limitTo(100, 60), maybeSignedIn, account.signUp);
 app.patch("/api/account", limitTo(30, 15), signedIn, account.changeAccount);
-app.post("/api/account/guest", limitTo(20, 60), maybeSignedIn, account.startAsGuest);
-app.post("/api/account/session", limitTo(15, 15), maybeSignedIn, account.logIn);
+app.post("/api/account/guest", limitTo(200, 60), maybeSignedIn, account.startAsGuest);
+// Only wrong passwords count, so a class that signs in together is not stopped.
+app.post("/api/account/session", limitTo(15, 15, { skipSuccessfulRequests: true }), maybeSignedIn, account.logIn);
 app.post("/api/account/forgot", limitTo(5, 60), account.forgotPassword);
 app.post("/api/account/reset", limitTo(10, 60), maybeSignedIn, account.resetPassword);
 
