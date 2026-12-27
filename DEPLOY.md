@@ -20,8 +20,10 @@ Atlas. Both have free plans that do not expire.
    `MONGODB_URI` by itself.
 3. Open **Deployments** and redeploy the latest one, so it can see the new setting.
 
-A cluster you already have works too, even one that another project uses: this one keeps its data in its own database,
-`rythmpaata`. Add its address as `MONGODB_URI`, and allow access from anywhere (`0.0.0.0/0`) in Atlas under **Network
+A cluster you already have works too, even one that another project uses. Add its address as `MONGODB_URI`, but look at
+the end first: after `mongodb.net/` there may be the name of the other project's database, and then both projects would
+write into it. Change that name to `rythmpaata`, or remove it. Without a name this project uses `rythmpaata` by itself.
+Also allow access from anywhere (`0.0.0.0/0`) in Atlas under **Network
 Access**, because Vercel has no fixed address. The database is still protected by its password.
 
 ## 3. Optional features
