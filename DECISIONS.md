@@ -9,8 +9,12 @@ Eight checks looked at the project from different sides: breakage, errors, logic
 speed, and tests. They only read the code. Every problem was then tried out again before it came on the list, in a real
 browser or with the real database library. Problems that could not be shown were dropped.
 
-The work is on the branch `better-and-ready`. It starts from `hosting`, not from `main`, because the live site was built
-from `hosting`, which is two commits ahead.
+The work was done on the branch `better-and-ready`. It started from `hosting`, not from `main`, because the live site was
+built from `hosting`, which was two commits ahead.
+
+**Released on 27 December 2026, 3:53 PM IST.** The branch was merged into `main` and put online from there. All 57 tests
+passed before and after the merge. On the live site, at phone width, a song played, "Practice a part" repeated with "Save
+part" in view, Back closed the player while the music went on, and two hearts were saved and removed again.
 
 ### 1. Changing your email broke your password
 
@@ -34,7 +38,8 @@ now, and marked it as changed. The rule "hash the password when it changes" then
 that will be saved."
 
 **Good to know.** Anybody who already changed their email on the live site needs a new password, because the old one
-cannot be got back from a hash of a hash.
+cannot be got back from a hash of a hash. "Forgot password" can give them one only after the password emails are set up on
+the live site, and on the day of this release they were not. The steps are in [DEPLOY.md](DEPLOY.md).
 
 ### 2. Two hearts pressed close together, and one was lost
 
